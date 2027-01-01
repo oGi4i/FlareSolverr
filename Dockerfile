@@ -31,10 +31,13 @@ RUN dpkg -i /libgl1-mesa-dri.deb \
     && apt-get update \
     && apt-get install -y --no-install-recommends chromium chromium-common chromium-driver xvfb dumb-init \
         procps curl vim xauth \
+        mesa-vulkan-drivers libvulkan1 libgl1 libegl1 libgles2 libxext6 libx11-xcb1 \
     # Remove temporary files and hardware decoding libraries
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /usr/lib/x86_64-linux-gnu/libmfxhw* \
     && rm -f /usr/lib/x86_64-linux-gnu/mfx/* \
+    && mkdir -p /etc/chromium.d \
+    && echo 'export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --use-gl=angle --use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist"' > /etc/chromium.d/mesa \
     # Create flaresolverr user
     && useradd --home-dir /app --shell /bin/sh flaresolverr \
     && mv "$(readlink -f /usr/bin/chromedriver)" chromedriver \
